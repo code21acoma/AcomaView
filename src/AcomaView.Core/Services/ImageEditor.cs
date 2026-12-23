@@ -47,7 +47,7 @@ public sealed class ImageEditor : IImageEditor
         var dstCenterX = newWidth / 2.0;
         var dstCenterY = newHeight / 2.0;
 
-        for (var oy = 0; oy < newHeight; oy++)
+        Parallel.For(0, newHeight, oy =>
         {
             var cy = oy + 0.5 - dstCenterY;
             for (var ox = 0; ox < newWidth; ox++)
@@ -62,7 +62,7 @@ public sealed class ImageEditor : IImageEditor
 
                 SampleBilinear(src, w, h, srcStride, sx, sy, dst, oy * dstStride + ox * 4);
             }
-        }
+        });
 
         return CreateBitmap(dst, newWidth, newHeight, dstStride, source);
     }
@@ -177,7 +177,7 @@ public sealed class ImageEditor : IImageEditor
         var dst = new byte[src.Length];
         double[] kernel = { 0, -amount, 0, -amount, 1 + 4 * amount, -amount, 0, -amount, 0 };
 
-        for (var y = 0; y < height; y++)
+        Parallel.For(0, height, y =>
         {
             for (var x = 0; x < width; x++)
             {
@@ -198,7 +198,7 @@ public sealed class ImageEditor : IImageEditor
                 }
                 dst[y * stride + x * 4 + 3] = src[y * stride + x * 4 + 3];
             }
-        }
+        });
 
         return CreateBitmap(dst, width, height, stride, source);
     }

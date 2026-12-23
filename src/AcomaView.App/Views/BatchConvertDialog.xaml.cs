@@ -2,6 +2,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Imaging;
+using AcomaView.Core.Models;
 using AcomaView.Core.Services;
 using AcomaView.Core.Settings;
 using Microsoft.Win32;
@@ -164,22 +165,25 @@ public partial class BatchConvertDialog : Window
         var converted = 0;
         var failed = 0;
 
-        try
+        // Více fotek najednou, ale omezeně - každá rozbalená 12Mpx fotka zabere desítky MB.
+        using var gate = new SemaphoreSlim(Math.Clamp(Environment.ProcessorCount / 2, 1, 4));
+
+        // Soubory se stejným cílem (foto.jpg a foto.png) se zpracují po sobě, ne souběžně.
+        async Task ConvertGroupAsync(IGrouping<string, ImageFile> group)
         {
-            for (var i = 0; i < images.Count; i++)
+            foreach (var image in group)
             {
-                token.ThrowIfCancellationRequested();
-
-                var image = images[i];
-                StatusText.Text = $"Zpracovává se ({i + 1}/{images.Count}): {image.FileName}";
-
+                await gate.WaitAsync(token);
                 try
                 {
-                    var bitmap = await _imageLoader.LoadAsync(image.FullPath, cancellationToken: token);
-                    var resized = ResizeToTargetDimension(bitmap, targetDimension, heightMode);
-                    var destinationPath = BuildDestinationPath(outputFolder, image.FileName, format);
+                    StatusText.Text = $"Zpracovává se ({converted + failed + 1}/{images.Count}): {image.FileName}";
 
-                    await Task.Run(() => SaveConverted(resized, destinationPath, format, jpegQuality, tiffCompression), token);
+                    var bitmap = await _imageLoader.LoadAsync(image.FullPath, cancellationToken: token);
+                    await Task.Run(() =>
+                    {
+                        var resized = ResizeToTargetDimension(bitmap, targetDimension, heightMode);
+                        SaveConverted(resized, group.Key, format, jpegQuality, tiffCompression);
+                    }, token);
                     converted++;
                 }
                 catch (OperationCanceledException)
@@ -191,9 +195,21 @@ public partial class BatchConvertDialog : Window
                     failed++;
                     StatusText.Text = $"Soubor {image.FileName} se nepodařilo zpracovat: {ex.Message}";
                 }
+                finally
+                {
+                    gate.Release();
+                }
 
-                ProgressBar.Value = i + 1;
+                ProgressBar.Value = converted + failed;
             }
+        }
+
+        try
+        {
+            await Task.WhenAll(images
+                .GroupBy(image => BuildDestinationPath(outputFolder, image.FileName, format), StringComparer.OrdinalIgnoreCase)
+                .Select(ConvertGroupAsync)
+                .ToList());
 
             StatusText.Text = failed == 0
                 ? $"Hotovo. Převedeno souborů: {converted}."

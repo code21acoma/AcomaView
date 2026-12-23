@@ -91,6 +91,14 @@ public partial class MainViewModel : ObservableObject
                     _lastShownImagePath = selected.FullPath;
                     await ImageDetail.ShowAsync(selected.FullPath);
                     ZoomFit();
+
+                    if (ReferenceEquals(selected, ThumbnailGrid.SelectedImage))
+                        PrefetchNeighbors();
+                }
+                else
+                {
+                    // Po dotažení výpisu složky na pozadí se sousedé teprve objeví.
+                    PrefetchNeighbors();
                 }
             }
             else
@@ -102,6 +110,18 @@ public partial class MainViewModel : ObservableObject
     }
 
     public void OpenFile(string path) => ThumbnailGrid.OpenFile(path);
+
+    private void PrefetchNeighbors()
+    {
+        var count = ThumbnailGrid.Images.Count;
+        if (count < 2)
+            return;
+
+        var index = ThumbnailGrid.SelectedIndex;
+        ImageDetail.Prefetch(
+            ThumbnailGrid.Images[(index - 1 + count) % count].FullPath,
+            ThumbnailGrid.Images[(index + 1) % count].FullPath);
+    }
 
     [RelayCommand]
     private void BrowseFile()

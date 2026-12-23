@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using AcomaView.Core.Services;
@@ -10,7 +11,12 @@ public partial class ImageDetailViewModel : ObservableObject
     private const double MaxZoom = 10.0;
     private const double ZoomStep = 1.25;
 
+    // Aktuální fotka + předchozí a následující (12Mpx fotka zabere cca 36-48 MB).
+    private const int CacheSize = 3;
+
     private readonly IImageLoader _imageLoader;
+    private readonly List<((string Path, DateTime Written) Key, Task<BitmapSource> Image)> _cache = new();
+    private int _showRequest;
     private readonly Stack<BitmapSource> _undoStack = new();
     private readonly Stack<BitmapSource> _redoStack = new();
 
@@ -38,8 +44,43 @@ public partial class ImageDetailViewModel : ObservableObject
 
     public async Task ShowAsync(string path)
     {
-        CurrentImage = await _imageLoader.LoadAsync(path);
+        var request = ++_showRequest;
+        var image = await LoadCachedAsync(path);
+
+        // Při rychlém listování může starší (větší) fotka doběhnout až po novější.
+        if (request != _showRequest)
+            return;
+
+        CurrentImage = image;
         ResetHistory();
+    }
+
+    public void Prefetch(params string[] paths)
+    {
+        foreach (var path in paths)
+            _ = LoadCachedAsync(path).ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+    }
+
+    private Task<BitmapSource> LoadCachedAsync(string path)
+    {
+        var key = (path, File.GetLastWriteTimeUtc(path));
+        var index = _cache.FindIndex(e => e.Key == key);
+        if (index >= 0)
+        {
+            var entry = _cache[index];
+            _cache.RemoveAt(index);
+            if (!entry.Image.IsFaulted)
+            {
+                _cache.Add(entry);
+                return entry.Image;
+            }
+        }
+
+        var task = _imageLoader.LoadAsync(path);
+        _cache.Add((key, task));
+        if (_cache.Count > CacheSize)
+            _cache.RemoveAt(0);
+        return task;
     }
 
     public void ShowCropped(BitmapSource image)
@@ -54,6 +95,7 @@ public partial class ImageDetailViewModel : ObservableObject
 
     public void Clear()
     {
+        _showRequest++;
         CurrentImage = null;
         ResetHistory();
     }
