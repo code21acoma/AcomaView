@@ -1,0 +1,169 @@
+<Window x:Class="AcomaView.Views.ColorAdjustmentDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Úprava barev" Width="900" Height="620" MinWidth="560" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize"
+        Icon="pack://application:,,,/Assets/Icons/app.ico">
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <DockPanel Grid.Column="0">
+                <TextBlock DockPanel.Dock="Top" Text="Původní" FontWeight="SemiBold" Margin="0,0,0,4" HorizontalAlignment="Center"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Background="Black">
+                    <Image x:Name="OriginalImageControl" Stretch="Uniform"/>
+                </Border>
+            </DockPanel>
+
+            <DockPanel Grid.Column="2">
+                <TextBlock DockPanel.Dock="Top" Text="Upravený" FontWeight="SemiBold" Margin="0,0,0,4" HorizontalAlignment="Center"/>
+                <Border BorderBrush="Gray" BorderThickness="1" Background="Black">
+                    <Image x:Name="PreviewImageControl" Stretch="Uniform"/>
+                </Border>
+            </DockPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Jas (0 = beze změny)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=BrightnessSlider, Path=Value, StringFormat={}{0:0}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="BrightnessMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="BrightnessSlider" Minimum="-255" Maximum="255" Value="0" TickFrequency="1" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="BrightnessPlus_Click"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Kontrast (1 = beze změny)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=ContrastSlider, Path=Value, StringFormat={}{0:0.00}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="ContrastMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="ContrastSlider" Minimum="0" Maximum="3" Value="1" TickFrequency="0.05" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="ContrastPlus_Click"/>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Margin="8,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Vyvážení - červená (R)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=RedSlider, Path=Value, StringFormat={}{0:0.00}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="RedMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="RedSlider" Minimum="0" Maximum="3" Value="1" TickFrequency="0.05" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="RedPlus_Click"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Vyvážení - zelená (G)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=GreenSlider, Path=Value, StringFormat={}{0:0.00}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="GreenMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="GreenSlider" Minimum="0" Maximum="3" Value="1" TickFrequency="0.05" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="GreenPlus_Click"/>
+                </Grid>
+            </StackPanel>
+
+            <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Vyvážení - modrá (B)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=BlueSlider, Path=Value, StringFormat={}{0:0.00}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="BlueMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="BlueSlider" Minimum="0" Maximum="3" Value="1" TickFrequency="0.05" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="BluePlus_Click"/>
+                </Grid>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="Gama (1 = beze změny)"/>
+                    <TextBlock Grid.Column="1" Text="{Binding ElementName=GammaSlider, Path=Value, StringFormat={}{0:0.00}}"/>
+                </Grid>
+                <Grid Margin="0,2,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <RepeatButton Grid.Column="0" Content="-" Width="24" Click="GammaMinus_Click"/>
+                    <Slider Grid.Column="1" x:Name="GammaSlider" Minimum="0.1" Maximum="3" Value="1" TickFrequency="0.05" ValueChanged="Slider_ValueChanged" Margin="4,0"/>
+                    <RepeatButton Grid.Column="2" Content="+" Width="24" Click="GammaPlus_Click"/>
+                </Grid>
+            </StackPanel>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="OK" IsDefault="True" Width="80" Margin="0,0,8,0" Click="Ok_Click"/>
+            <Button Content="Zrušit" IsCancel="True" Width="80"/>
+        </StackPanel>
+    </Grid>
+</Window>

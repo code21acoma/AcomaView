@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AcomaView.App/AcomaView.App.csproj" />
+    <Project Path="src/AcomaView.Core/AcomaView.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcomaView.Core.Tests/AcomaView.Core.Tests.csproj" />
+  </Folder>
+</Solution>

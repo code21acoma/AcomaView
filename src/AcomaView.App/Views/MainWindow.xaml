@@ -1,0 +1,195 @@
+<Window x:Class="AcomaView.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:conv="clr-namespace:AcomaView.Converters"
+        mc:Ignorable="d"
+        Title="{Binding WindowTitle}" Height="768" Width="1024"
+        WindowState="Maximized"
+        Icon="pack://application:,,,/Assets/Icons/app.ico">
+
+    <Window.Resources>
+        <conv:InverseBooleanToVisibilityConverter x:Key="InverseBoolToVis"/>
+    </Window.Resources>
+
+    <Window.InputBindings>
+        <KeyBinding Key="Return" Command="{Binding ToggleFullScreenCommand}"/>
+        <KeyBinding Key="Left" Command="{Binding PreviousImageCommand}"/>
+        <KeyBinding Key="Right" Command="{Binding NextImageCommand}"/>
+        <KeyBinding Key="Space" Command="{Binding NextImageCommand}"/>
+        <KeyBinding Key="O" Modifiers="Ctrl" Command="{Binding BrowseFileCommand}"/>
+        <KeyBinding Key="S" Modifiers="Ctrl" Command="{Binding SaveCommand}"/>
+        <KeyBinding Key="S" Modifiers="Ctrl+Shift" Command="{Binding SaveFileAsCommand}"/>
+        <KeyBinding Key="C" Modifiers="Ctrl" Command="{Binding CopyImageCommand}"/>
+        <KeyBinding Key="V" Modifiers="Ctrl" Command="{Binding PasteImageCommand}"/>
+        <KeyBinding Key="W" Modifiers="Ctrl" Command="{Binding ZoomFitCommand}"/>
+        <KeyBinding Key="F" Modifiers="Ctrl" Command="{Binding ZoomActualSizeCommand}"/>
+        <KeyBinding Key="Delete" Command="{Binding DeleteFileCommand}"/>
+        <KeyBinding Key="Z" Modifiers="Ctrl" Command="{Binding UndoCommand}"/>
+        <KeyBinding Key="Z" Modifiers="Ctrl+Shift" Command="{Binding RedoCommand}"/>
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Menu Grid.Row="0" Background="#F0F0F0" Visibility="{Binding IsFullScreen, Converter={StaticResource InverseBoolToVis}}">
+            <MenuItem Header="_Soubor">
+                <MenuItem Header="_Otevřít..." Command="{Binding BrowseFileCommand}" InputGestureText="Ctrl+O"/>
+                <MenuItem Header="Otevřít _e-knihu / DjVu..." Command="{Binding OpenEbookCommand}"/>
+                <MenuItem Header="_Uložit" Command="{Binding SaveCommand}" InputGestureText="Ctrl+S"/>
+                <MenuItem Header="Uložit _jako..." Command="{Binding SaveFileAsCommand}" InputGestureText="Ctrl+Shift+S"/>
+                <Separator/>
+                <MenuItem Header="_Hromadná konverze fotografií..." Command="{Binding ShowBatchConvertDialogCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Konec" Command="{Binding ExitCommand}"/>
+            </MenuItem>
+            <MenuItem Header="Ú_pravy">
+                <MenuItem Header="_Zpět" Command="{Binding UndoCommand}" InputGestureText="Ctrl+Z"/>
+                <MenuItem Header="Vp_řed" Command="{Binding RedoCommand}" InputGestureText="Ctrl+Shift+Z"/>
+                <Separator/>
+                <MenuItem Header="_Kopírovat obrázek" Command="{Binding CopyImageCommand}" InputGestureText="Ctrl+C"/>
+                <MenuItem Header="_Vložit obrázek" Command="{Binding PasteImageCommand}" InputGestureText="Ctrl+V"/>
+                <Separator/>
+                <MenuItem Header="Poměr výběru">
+                    <MenuItem Header="Volný" IsCheckable="True" IsChecked="{Binding IsRatioFree, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}"/>
+                    <MenuItem Header="1:1 (čtverec)" IsCheckable="True" IsChecked="{Binding IsRatio1x1, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="1:1"/>
+                    <MenuItem Header="4:3" IsCheckable="True" IsChecked="{Binding IsRatio4x3, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="4:3"/>
+                    <MenuItem Header="3:2" IsCheckable="True" IsChecked="{Binding IsRatio3x2, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="3:2"/>
+                    <MenuItem Header="16:9" IsCheckable="True" IsChecked="{Binding IsRatio16x9, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="16:9"/>
+                    <MenuItem Header="9:16" IsCheckable="True" IsChecked="{Binding IsRatio9x16, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="9:16"/>
+                    <MenuItem Header="5:4" IsCheckable="True" IsChecked="{Binding IsRatio5x4, Mode=OneWay}" Command="{Binding SetSelectionAspectRatioCommand}" CommandParameter="5:4"/>
+                </MenuItem>
+                <MenuItem Header="Přesný výběr..." Click="PreciseSelection_Click" InputGestureText="Ctrl+Q"/>
+            </MenuItem>
+            <MenuItem Header="_Obrázek">
+                <MenuItem Header="_Informace..." Command="{Binding ShowInfoCommand}" InputGestureText="Ctrl+I"/>
+                <Separator/>
+                <MenuItem Header="Otočit vpravo o 90°" Command="{Binding RotateRightCommand}" InputGestureText="R"/>
+                <MenuItem Header="Otočit vlevo o 90°" Command="{Binding RotateLeftCommand}" InputGestureText="L"/>
+                <MenuItem Header="Otočit o úhel..." Command="{Binding ShowRotateDialogCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Předchozí obrázek" Command="{Binding PreviousImageCommand}" InputGestureText="←"/>
+                <MenuItem Header="_Další obrázek" Command="{Binding NextImageCommand}" InputGestureText="→"/>
+                <Separator/>
+                <MenuItem Header="Změnit velikost..." Command="{Binding ShowResizeDialogCommand}"/>
+                <MenuItem Header="Velikost plátna..." Command="{Binding ShowCanvasSizeDialogCommand}"/>
+                <Separator/>
+                <MenuItem Header="Převést na stupně šedi" Command="{Binding ConvertToGrayscaleCommand}"/>
+                <MenuItem Header="Negativ" Command="{Binding InvertColorsCommand}"/>
+                <MenuItem Header="Úprava barev..." Command="{Binding ShowColorAdjustmentDialogCommand}"/>
+                <MenuItem Header="Doostřit..." Command="{Binding SharpenCommand}"/>
+                <MenuItem Header="Tonální křivka..." Command="{Binding ShowCurvesDialogCommand}"/>
+                <MenuItem Header="Histogram..." Command="{Binding ShowHistogramDialogCommand}"/>
+                <Separator/>
+                <MenuItem Header="_Smazat obrázek..." Command="{Binding DeleteFileCommand}" InputGestureText="Delete"/>
+            </MenuItem>
+            <MenuItem Header="_Zobrazení">
+                <MenuItem Header="Při_blížit" Command="{Binding ZoomInCommand}" InputGestureText="+"/>
+                <MenuItem Header="O_ddálit" Command="{Binding ZoomOutCommand}" InputGestureText="-"/>
+                <MenuItem Header="Přizpůsobit _oknu" Command="{Binding ZoomFitCommand}" InputGestureText="Ctrl+W"/>
+                <MenuItem Header="_Skutečná velikost (100 %)" Command="{Binding ZoomActualSizeCommand}" InputGestureText="Ctrl+F"/>
+                <Separator/>
+                <MenuItem Header="_Celá obrazovka" Command="{Binding ToggleFullScreenCommand}" InputGestureText="Enter"/>
+                <Separator/>
+                <MenuItem Header="_Prezentace..." Click="Slideshow_Click" InputGestureText="F5"/>
+            </MenuItem>
+        </Menu>
+
+        <ToolBar Grid.Row="1" ToolBarTray.IsLocked="True" Background="#F0F0F0"
+                 Visibility="{Binding IsFullScreen, Converter={StaticResource InverseBoolToVis}}">
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding BrowseFileCommand}" ToolTip="Otevřít soubor" Content="&#xE8E5;"/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding SaveCommand}" ToolTip="Uložit (Ctrl+S)" Content="&#xE74E;"/>
+            <Separator/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding UndoCommand}" ToolTip="Zpět (Ctrl+Z)" Content="&#xE7A7;"/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding RedoCommand}" ToolTip="Vpřed (Ctrl+Shift+Z)" Content="&#xE7A6;"/>
+            <Separator/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding ShowInfoCommand}" ToolTip="Informace" Content="&#xE946;"/>
+            <Separator/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding ZoomInCommand}" ToolTip="Přiblížit" Content="&#xE8A3;"/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding ZoomOutCommand}" ToolTip="Oddálit" Content="&#xE71F;"/>
+            <Separator/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding PreviousImageCommand}" ToolTip="Předchozí obrázek" Content="&#xE892;"/>
+            <Button Style="{StaticResource IconButtonStyle}" Command="{Binding NextImageCommand}" ToolTip="Další obrázek" Content="&#xE893;"/>
+        </ToolBar>
+
+        <ScrollViewer x:Name="PreviewScrollViewer" Grid.Row="2" Background="Black" Focusable="False"
+                      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                      PreviewMouseWheel="PreviewScrollViewer_PreviewMouseWheel">
+            <Canvas x:Name="ImageHost"
+                    Width="{Binding ImageDetail.DisplayWidth}"
+                    Height="{Binding ImageDetail.DisplayHeight}"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    MouseLeftButtonDown="ImageHost_MouseLeftButtonDown"
+                    MouseMove="ImageHost_MouseMove"
+                    MouseLeftButtonUp="ImageHost_MouseLeftButtonUp"
+                    MouseRightButtonDown="ImageHost_MouseRightButtonDown"
+                    MouseRightButtonUp="ImageHost_MouseRightButtonUp">
+                <Image x:Name="PreviewImage"
+                       Source="{Binding ImageDetail.CurrentImage}"
+                       Width="{Binding ImageDetail.DisplayWidth}"
+                       Height="{Binding ImageDetail.DisplayHeight}"
+                       Stretch="Fill"/>
+                <Rectangle x:Name="SelectionRectangle"
+                           Stroke="White" StrokeThickness="1" StrokeDashArray="4 2"
+                           Fill="#330078D7"
+                           Visibility="Collapsed"
+                           IsHitTestVisible="False"/>
+
+                <Thumb x:Name="HandleTopLeft" Tag="TopLeft" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNWSE" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleTop" Tag="Top" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNS" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleTopRight" Tag="TopRight" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNESW" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleRight" Tag="Right" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeWE" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleBottomRight" Tag="BottomRight" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNWSE" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleBottom" Tag="Bottom" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNS" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleBottomLeft" Tag="BottomLeft" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeNESW" DragDelta="SelectionHandle_DragDelta"/>
+                <Thumb x:Name="HandleLeft" Tag="Left" Style="{StaticResource SelectionHandleStyle}" Cursor="SizeWE" DragDelta="SelectionHandle_DragDelta"/>
+            </Canvas>
+        </ScrollViewer>
+
+        <StatusBar Grid.Row="3" Visibility="{Binding IsFullScreen, Converter={StaticResource InverseBoolToVis}}">
+            <StatusBarItem>
+                <TextBlock Text="{Binding ImageDetail.ResolutionText}"/>
+            </StatusBarItem>
+            <StatusBarItem><TextBlock Text="|"/></StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding ThumbnailGrid.SelectedImage.FileSizeText}"/>
+            </StatusBarItem>
+            <StatusBarItem><TextBlock Text="|"/></StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding ThumbnailGrid.SelectedImage.ModifiedText}"/>
+            </StatusBarItem>
+            <StatusBarItem><TextBlock Text="|"/></StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding ThumbnailGrid.CountText}"/>
+            </StatusBarItem>
+            <StatusBarItem><TextBlock Text="|"/></StatusBarItem>
+            <StatusBarItem>
+                <TextBlock Text="{Binding SelectionSizeText}"/>
+            </StatusBarItem>
+            <StatusBarItem DockPanel.Dock="Right">
+                <TextBlock Text="{Binding ImageDetail.ZoomPercentText}"/>
+            </StatusBarItem>
+        </StatusBar>
+
+        <Border x:Name="ToastBorder" Grid.Row="0" Grid.RowSpan="4"
+                Background="#DD222222" CornerRadius="6" Padding="16,10"
+                HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,50"
+                Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="ToastText" Foreground="White" FontSize="14"/>
+        </Border>
+
+        <Border x:Name="QuickInfoBorder" Grid.Row="0" Grid.RowSpan="4"
+                Background="#AA000000" CornerRadius="4" Padding="10,6"
+                HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,16,4"
+                Visibility="Collapsed" IsHitTestVisible="False">
+            <TextBlock x:Name="QuickInfoText" Foreground="Yellow" FontSize="13"/>
+        </Border>
+    </Grid>
+</Window>

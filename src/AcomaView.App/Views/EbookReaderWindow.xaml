@@ -1,0 +1,46 @@
+<Window x:Class="AcomaView.Views.EbookReaderWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Čtečka e-knih" Width="1050" Height="740" MinWidth="640" MinHeight="420"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize" WindowState="Maximized"
+        Icon="pack://application:,,,/Assets/Icons/app.ico"
+        PreviewKeyDown="Window_PreviewKeyDown">
+    <Grid x:Name="RootGrid" Margin="8">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="SidebarColumn" Width="220"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Grid x:Name="TopBarGrid" Grid.Row="0" Grid.ColumnSpan="2" Margin="4,2,4,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="BookTitleText" Grid.Column="0" FontWeight="Bold" FontSize="16" TextWrapping="Wrap" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Orientation="Horizontal">
+                <Button Style="{StaticResource IconButtonStyle}" ToolTip="Zmenšit písmo" Content="&#xE8E7;" Click="FontDecrease_Click"/>
+                <Button Style="{StaticResource IconButtonStyle}" ToolTip="Zvětšit písmo" Content="&#xE8E8;" Click="FontIncrease_Click"/>
+                <Button Style="{StaticResource IconButtonStyle}" ToolTip="Celá obrazovka (F11)" Content="&#xE740;" Click="FullScreen_Click" Margin="4,0,0,0"/>
+            </StackPanel>
+        </Grid>
+
+        <DockPanel x:Name="SidebarPanel" Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+            <TextBlock DockPanel.Dock="Top" Text="Obsah" FontWeight="SemiBold" Margin="0,0,0,4"/>
+            <ListBox x:Name="ChapterList" SelectionChanged="ChapterList_SelectionChanged"/>
+        </DockPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="1">
+            <StackPanel x:Name="BottomButtonsPanel" DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,8,0,0">
+                <Button x:Name="PreviousButton" Content="◀ Předchozí kapitola" Width="150" Margin="0,0,8,0" Click="Previous_Click"/>
+                <Button x:Name="NextButton" Content="Další kapitola ▶" Width="150" Click="Next_Click"/>
+            </StackPanel>
+            <Border x:Name="ContentBorder" BorderBrush="Gray" BorderThickness="1">
+                <WebBrowser x:Name="ContentBrowser" LoadCompleted="ContentBrowser_LoadCompleted"/>
+            </Border>
+        </DockPanel>
+    </Grid>
+</Window>

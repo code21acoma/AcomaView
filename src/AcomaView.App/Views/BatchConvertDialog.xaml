@@ -1,0 +1,75 @@
+<Window x:Class="AcomaView.Views.BatchConvertDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Hromadná konverze fotografií" Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Icon="pack://application:,,,/Assets/Icons/app.ico">
+    <StackPanel Margin="16">
+        <TextBlock Text="Zdrojová složka:"/>
+        <Grid Margin="0,4,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="SourceFolderBox" Grid.Column="0" Margin="0,0,8,0" TextChanged="SourceFolderBox_TextChanged"/>
+            <Button Grid.Column="1" Content="Procházet..." Width="90" Click="BrowseSourceFolder_Click"/>
+        </Grid>
+
+        <TextBlock Text="Cílová složka:"/>
+        <Grid Margin="0,4,0,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox x:Name="OutputFolderBox" Grid.Column="0" Margin="0,0,8,0"/>
+            <Button Grid.Column="1" Content="Procházet..." Width="90" Click="BrowseOutputFolder_Click"/>
+        </Grid>
+
+        <TextBlock Text="Dopočítat podle:"/>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,8">
+            <RadioButton x:Name="HeightModeRadio" Content="Pevné výšky" GroupName="DimensionMode" IsChecked="True" Margin="0,0,16,0" Checked="DimensionMode_Checked"/>
+            <RadioButton x:Name="WidthModeRadio" Content="Pevné šířky" GroupName="DimensionMode" Checked="DimensionMode_Checked"/>
+        </StackPanel>
+
+        <TextBlock x:Name="TargetDimensionLabel" Text="Cílová výška (px), druhý rozměr se dopočítá podle poměru stran:"/>
+        <TextBox x:Name="TargetDimensionBox" Margin="0,4,0,8"/>
+
+        <TextBlock Text="Formát:"/>
+        <ComboBox x:Name="FormatCombo" Margin="0,4,0,8" SelectionChanged="FormatCombo_SelectionChanged">
+            <ComboBoxItem Content="JPEG" Tag="Jpeg"/>
+            <ComboBoxItem Content="PNG" Tag="Png"/>
+            <ComboBoxItem Content="Bitmap" Tag="Bmp"/>
+            <ComboBoxItem Content="GIF" Tag="Gif"/>
+            <ComboBoxItem Content="TIFF" Tag="Tiff"/>
+        </ComboBox>
+
+        <StackPanel x:Name="JpegQualityPanel">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Kvalita JPEG"/>
+                <TextBlock Grid.Column="1" Text="{Binding ElementName=JpegQualitySlider, Path=Value, StringFormat={}{0:0}}"/>
+            </Grid>
+            <Slider x:Name="JpegQualitySlider" Minimum="1" Maximum="100" Value="85" Margin="0,2,0,8"/>
+        </StackPanel>
+
+        <StackPanel x:Name="TiffCompressionPanel" Margin="0,0,0,8">
+            <TextBlock Text="Komprese TIFF:"/>
+            <ComboBox x:Name="TiffCompressionCombo" Margin="0,4,0,0">
+                <ComboBoxItem Content="Bez komprese" Tag="None"/>
+                <ComboBoxItem Content="LZW (beze ztráty)" Tag="Lzw"/>
+                <ComboBoxItem Content="ZIP (beze ztráty)" Tag="Zip"/>
+            </ComboBox>
+        </StackPanel>
+
+        <ProgressBar x:Name="ProgressBar" Height="18" Margin="0,4,0,8" Minimum="0" Maximum="1"/>
+        <TextBlock x:Name="StatusText" Margin="0,0,0,8" TextWrapping="Wrap"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="StartButton" Content="Spustit" Width="90" Margin="0,0,8,0" Click="Start_Click"/>
+            <Button x:Name="CloseButton" Content="Zavřít" Width="90" Click="Close_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

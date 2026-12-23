@@ -1,0 +1,16 @@
+<local:PreviewDialogBase x:Class="AcomaView.Views.SimplePreviewDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:AcomaView.Views"
+        Title="Náhled úpravy" Width="300" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Icon="pack://application:,,,/Assets/Icons/app.ico">
+    <StackPanel Margin="16">
+        <CheckBox x:Name="ShowOriginalToggle" Content="Zobrazit původní obrázek"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Použít" IsDefault="True" Width="90" Margin="0,0,8,0" Click="Ok_Click"/>
+            <Button Content="Zrušit" IsCancel="True" Width="90"/>
+        </StackPanel>
+    </StackPanel>
+</local:PreviewDialogBase>

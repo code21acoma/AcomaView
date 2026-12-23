@@ -1,0 +1,46 @@
+<Window x:Class="AcomaView.Views.SlideshowWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Prezentace" WindowStyle="None" ResizeMode="NoResize"
+        Background="Black" Topmost="True" ShowInTaskbar="False"
+        KeyDown="Window_KeyDown" MouseLeftButtonDown="Window_MouseLeftButtonDown">
+    <Grid x:Name="RootGrid" Background="Black" ClipToBounds="True">
+        <Grid x:Name="ContainerA" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="ContainerScaleA" ScaleX="1" ScaleY="1"/>
+                    <TranslateTransform x:Name="SlideTranslateA" X="0" Y="0"/>
+                </TransformGroup>
+            </Grid.RenderTransform>
+            <Image x:Name="ImageA" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="ScaleA" ScaleX="1" ScaleY="1"/>
+                        <TranslateTransform x:Name="PanA" X="0" Y="0"/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+        </Grid>
+
+        <Grid x:Name="ContainerB" RenderTransformOrigin="0.5,0.5" Opacity="0">
+            <Grid.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="ContainerScaleB" ScaleX="1" ScaleY="1"/>
+                    <TranslateTransform x:Name="SlideTranslateB" X="0" Y="0"/>
+                </TransformGroup>
+            </Grid.RenderTransform>
+            <Image x:Name="ImageB" Stretch="Uniform" RenderTransformOrigin="0.5,0.5">
+                <Image.RenderTransform>
+                    <TransformGroup>
+                        <ScaleTransform x:Name="ScaleB" ScaleX="1" ScaleY="1"/>
+                        <TranslateTransform x:Name="PanB" X="0" Y="0"/>
+                    </TransformGroup>
+                </Image.RenderTransform>
+            </Image>
+        </Grid>
+
+        <TextBlock x:Name="HintText" Text="ESC ukončí, ← → procházení, mezerník pauza"
+                   Foreground="#88FFFFFF" FontSize="13"
+                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,16"/>
+    </Grid>
+</Window>

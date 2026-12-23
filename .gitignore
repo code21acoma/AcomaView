@@ -1,0 +1,19 @@
+# Build output
+bin/
+obj/
+.vs/
+.debug/
+*.user
+
+# Osobní testovací soubory (e-knihy, fotky) - nejsou součástí zdrojového kódu
+foto_test/
+*.epub
+*.djvu
+*.djv
+*.mobi
+*.fb2
+*.pdb
+*.prc
+*.azw
+*.PDB
+Schránka*.png
